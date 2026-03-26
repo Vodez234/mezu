@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>mezu_dev | Bio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/af5e2a78f8.js" crossorigin="anonymous"></script>
+
+    <style>
+        /* --- CSS STYLES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; /* Custom Cursor Vorbereitung */
+        }
+
+        body {
+            background-color: #050505; /* Fallback */
+            color: white;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative; /* Wichtig für die Overlays */
+        }
+
+        /* --- HINTERGRUND-ELEMENTE --- */
+
+        /* 1. Das eigentliche Video-Element */
+        #bg-video {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            z-index: -3; /* Am weitesten hinten */
+            transform: translateX(-50%) translateY(-50%);
+            object-fit: cover; /* Verhindert Verzerrung */
+            filter: brightness(0.4) blur(1px); /* Etwas abdunkeln */
+        }
+
+        /* 2. Der Regen-Effekt (Overlay) */
+        #rain-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://user-images.githubusercontent.com/1126752/123304245-0d069000-d4fa-11eb-9828-5695690b9b3e.gif'); /* Link zu einem Regen-GIF */
+            background-repeat: repeat;
+            background-size: cover;
+            opacity: 0.2; /* Regen ist subtil */
+            z-index: -2; /* Vor dem Video, aber hinter dem Content */
+            pointer-events: none; /* Klicks gehen durch */
+        }
+
+        /* 3. Ein Abdunkelungs-Layer für bessere Lesbarkeit */
+        #tint-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5); /* 50% Schwarz */
+            z-index: -1; /* Vor allem, außer dem Content */
+            pointer-events: none;
+        }
+
+        /* --- CONTENT --- */
+
+        /* Overlay beim Start (Click to Enter) */
+        #enter-screen {
+            position: fixed;
+            inset: 0;
+            background: black;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease-in-out;
+            cursor: pointer;
+        }
+
+        #enter-screen p {
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: 5px;
+            animation: pulse 2s infinite;
+        }
+
+        /* Die Profil-Karte */
+        .profile-card {
+            background: rgba(0, 0, 0, 0.5); /* Glas-Effekt-Farbe */
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            width: 350px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
+            animation: cardAppear 1.5s ease;
+            position: relative; /* Für Z-Index */
+            z-index: 10;
+        }
+
+        .avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+            transition: transform 0.6s ease;
+        }
+
+        .avatar:hover {
+            transform: rotate(360deg);
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+        }
+
+        .typewriter {
+            font-family: 'JetBrains Mono', monospace;
+            color: #aaa;
+            font-size: 14px;
+            min-height: 20px;
+        }
+
+        /* Social Icons */
+        .socials {
+            margin-top: 25px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .socials a {
+            color: white;
+            font-size: 24px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            opacity: 0.6;
+        }
+
+        .socials a:hover {
+            opacity: 1;
+            transform: translateY(-4px);
+            text-shadow: 0 0 15px white;
+        }
+
+        /* Custom Cursor */
+        #cursor {
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            box-shadow: 0 0 15px white;
+            transition: transform 0.05s linear;
+        }
+
+        /* Animationen */
+        @keyframes pulse {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes cardAppear {
+            from { opacity: 0; transform: scale(0.9) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cursor"></div>
+
+    <div id="enter-screen" onclick="initPage()">
+        <p>[ CLICK TO ENTER ]</p>
+    </div>
+
+    <video loop id="bg-video">
+        <source src="background.mp4" type="video/mp4">
+    </video>
+
+    <div id="rain-overlay"></div>
+    
+    <div id="tint-overlay"></div>
+
+    <div class="profile-card">
+        <img src="avatar.gif" alt="mezu_dev" class="avatar">
+        <h1>mezu_dev</h1>
+        <div class="typewriter" id="typewriter"></div>
+
+        <div class="socials">
+            <a href="https://discord.com" target="_blank"><i class="fa-brands fa-discord"></i></a>
+            <a href="https://github.com/mezu-dev" target="_blank"><i class="fa-brands fa-github"></i></a>
+            <a href="https://instagram.com" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+        </div>
+    </div>
+
+    <audio id="bg-audio" loop>
+        <source src="song.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // --- JAVASCRIPT ---
+
+        // Cursor Bewegung
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        // Seite initialisieren (nach Click)
+        function initPage() {
+            // Enter-Screen ausblenden
+            document.getElementById('enter-screen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('enter-screen').style.display = 'none';
+            }, 1000);
+
+            // Video & Audio starten
+            const video = document.getElementById('bg-video');
+            const audio = document.getElementById('bg-audio');
+            
+            // Versuchen, das Video abzuspielen (Browser-Sicherheit)
+            if (video.readyState >= 2) {
+                video.play().catch(e => console.log("Video konnte nicht autostarten: ", e));
+            } else {
+                video.addEventListener('loadedmetadata', () => {
+                    video.play().catch(e => console.log("Video konnte nicht autostarten: ", e));
+                });
+            }
+
+            // Audio abspielen
+            if(audio.src && audio.src !== window.location.href) {
+                audio.play().catch(e => console.log("Audio konnte nicht autostarten: ", e));
+            }
+
+            // Typewriter Effekt starten
+            startTypewriter();
+        }
+
+        // Typewriter Effekt
+        const textElement = document.getElementById('typewriter');
+        const phrases = ["fullstack developer", "obsessed with clean code", "@mezu_dev on top", "your next developer?"];
+        let phraseIndex = 0;
+        let charIndex = 0;
+
+        function startTypewriter() {
+            if (charIndex < phrases[phraseIndex].length) {
+                textElement.innerHTML += phrases[phraseIndex].charAt(charIndex);
+                charIndex++;
+                setTimeout(startTypewriter, 100);
+            } else {
+                setTimeout(eraseText, 2500); // Wartet 2.5 Sekunden
+            }
+        }
+
+        function eraseText() {
+            if (charIndex > 0) {
+                textElement.innerHTML = phrases[phraseIndex].substring(0, charIndex - 1);
+                charIndex--;
+                setTimeout(eraseText, 50);
+            } else {
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+                setTimeout(startTypewriter, 500);
+            }
+        }
+    </script>
+</body>
+</html>
